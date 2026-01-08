@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayer P2P Share</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --orange-main: #ff7e5f;
+            --orange-grad: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);
+            --bg-dark: #0f172a;
+            --glass-card: rgba(255, 255, 255, 0.92);
+            --glass-stroke: rgba(255, 255, 255, 0.5);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body {
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            background: #020617; color: var(--text-main); overflow: hidden;
+        }
+
+        video#bg-video {
+            position: fixed; inset: 0; min-width: 100%; min-height: 100%;
+            z-index: -1; object-fit: cover; filter: brightness(0.5);
+        }
+
+        #splash {
+            position: fixed; inset: 0; display: flex; justify-content: center; align-items: center;
+            font-size: 4rem; font-weight: 800; background: var(--bg-dark); color: #fff; z-index: 1000;
+        }
+
+        #app {
+            width: 420px; height: 740px; padding: 28px; border-radius: 40px;
+            background: var(--glass-card); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-stroke); box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            display: none; flex-direction: column; position: relative;
+        }
+
+        /* Typography & Headings */
+        h2 { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.5px; margin-bottom: 15px; }
+        .tag { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 800; margin-bottom: 10px; display: block; }
+
+        /* Header */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .brand { font-weight: 800; font-size: 1.4rem; color: var(--orange-main); }
+        .icon-btn {
+            width: 44px; height: 44px; border: none; border-radius: 14px;
+            background: #fff; color: var(--text-main); cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: 0.3s; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .icon-btn:hover { transform: translateY(-2px); color: var(--orange-main); }
+
+        /* Sections */
+        .section { display: none; flex-direction: column; flex: 1; overflow-y: auto; scrollbar-width: none; }
+        .section::-webkit-scrollbar { display: none; }
+
+        /* Buttons */
+        .action-btn {
+            width: 100%; padding: 18px 22px; margin-bottom: 12px; border-radius: 20px;
+            border: 1px solid rgba(0,0,0,0.05); background: #fff; font-weight: 700;
+            cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+            transition: all 0.3s ease;
+        }
+        .action-btn:hover { border-color: var(--orange-main); color: var(--orange-main); transform: translateX(4px); }
+        .btn-primary { background: var(--orange-grad); color: white; border: none; justify-content: center; gap: 10px; }
+        .btn-primary:hover { color: white; transform: scale(1.02); }
+
+        /* Inputs */
+        .input-group { display: flex; gap: 8px; margin-bottom: 15px; }
+        input { 
+            flex: 1; padding: 14px; border-radius: 14px; border: 1px solid #e2e8f0; 
+            background: rgba(255,255,255,0.7); font-weight: 600;
+        }
+
+        /* Lists & Items */
+        .file-item, .device {
+            background: #fff; padding: 14px; border-radius: 18px; margin-bottom: 8px;
+            display: flex; align-items: center; justify-content: space-between;
+            border: 1px solid rgba(0,0,0,0.03); transition: 0.2s;
+        }
+        .device:hover { border-color: var(--orange-main); cursor: pointer; }
+        .remove-btn { color: var(--danger); background: none; border: none; cursor: pointer; padding: 5px; }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px);
+            display: none; align-items: center; justify-content: center; z-index: 2000;
+        }
+        .modal-box { background: #fff; padding: 30px; border-radius: 30px; width: 360px; text-align: center; }
+
+        /* Progress Bar Style (Matching your renderer logic) */
+        .progress-container { background: #fff; padding: 15px; border-radius: 20px; border: 1px solid #e2e8f0; margin-bottom: 10px; }
+        .progress-bar-wrap { height: 8px; background: #f1f5f9; border-radius: 10px; margin-top: 10px; overflow: hidden; }
+        .progress-bar-fill { height: 100%; background: var(--orange-grad); width: 0%; transition: width 0.3s; }
+    </style>
+</head>
+
+<body>
+
+<div id="splash">Ayer</div>
+<video id="bg-video" src="assets/bg.mp4" autoplay muted loop></video>
+
+<div id="app">
+    <div class="header">
+        <div style="display:flex;align-items:center;gap:10px">
+            <button id="backBtn" class="icon-btn" style="opacity:0; pointer-events:none;"><i class="fas fa-chevron-left"></i></button>
+            <span class="brand">Ayer</span>
+        </div>
+        <button id="openSettings" class="icon-btn"><i class="fas fa-cog"></i></button>
+    </div>
+
+    <div id="mode" class="section" style="display: flex; text-align: center;">
+        <div style="margin: 20px auto 30px; width: 100px; height: 100px; background: var(--orange-grad); color: white; border-radius: 35px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; box-shadow: 0 15px 30px rgba(255,126,95,0.4);">
+            <i class="fas fa-paper-plane"></i>
+        </div>
+        <h2>Ayer Connect</h2>
+        <p style="color: var(--text-muted); margin-bottom: 40px;">Secure Peer-to-Peer Sharing</p>
+        
+        <button id="sendBtn" class="action-btn">
+            <span>Send Files</span>
+            <i class="fas fa-arrow-right"></i>
+        </button>
+        <button id="recvBtn" class="action-btn">
+            <span>Receive Files</span>
+            <i class="fas fa-arrow-right"></i>
+        </button>
+    </div>
+
+    <div id="send" class="section">
+        <h2>Send</h2>
+        <label class="action-btn" style="border: 2px dashed #cbd5e1; background: #f8fafc; justify-content: center; margin-bottom: 20px;">
+            <i class="fas fa-plus-circle" style="margin-right: 10px; color: var(--orange-main);"></i> Add Files
+            <input type="file" id="file" multiple style="display: none;">
+        </label>
+
+        <span class="tag">Connection Methods</span>
+        <div class="input-group">
+            <button id="uploadQrBtn" class="action-btn" style="margin-bottom:0; flex:1; font-size: 0.85rem;">
+                <i class="fas fa-qrcode" style="margin-right:8px"></i> Scan QR
+            </button>
+            <button id="shareQrBtn" class="action-btn" style="margin-bottom:0; flex:1; font-size: 0.85rem;">
+                <i class="fas fa-share-alt" style="margin-right:8px"></i> QR Connect
+            </button>
+            <input type="file" id="qrFileInput" accept="image/*" style="display:none" />
+        </div>
+
+        <div class="input-group">
+            <input id="manualIpInput" placeholder="Receiver IP (e.g. 192.168.1.5)">
+            <button id="addIpBtn" class="icon-btn" style="height:48px; width:48px;"><i class="fas fa-plus"></i></button>
+        </div>
+
+        <div id="fileList" style="margin-bottom: 20px;"></div>
+
+        <span class="tag">Nearby Devices</span>
+        <div id="devices">
+            <p id="status" style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 20px;">Scanning for devices...</p>
+        </div>
+    </div>
+
+    <div id="sending" class="section">
+        <h2>Sending to <span id="sendingDeviceName" style="color:var(--orange-main)">...</span></h2>
+        <div id="sendingList" style="flex:1"></div>
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button id="cancelSend" class="action-btn" style="flex:1; color: var(--danger); justify-content:center;">Cancel</button>
+            <button id="doneSend" class="action-btn btn-primary" style="flex:1; display:none;">Done</button>
+        </div>
+    </div>
+
+    <div id="receive" class="section" style="text-align:center;">
+        <div style="margin: 20px auto; width: 80px; height: 80px; background: #f1f5f9; color: var(--orange-main); border-radius: 25px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem;">
+            <i class="fas fa-broadcast-tower fa-spin"></i>
+        </div>
+        <h2>Waiting...</h2>
+        <p id="receivingFrom" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px; display:none;"></p>
+        
+        <div id="receivingList"></div>
+        
+        <div style="margin-top:20px;">
+            <button id="showQrBtn" class="action-btn" style="justify-content:center; gap:10px;">
+                <i class="fas fa-qrcode"></i> Show My QR
+            </button>
+            <button id="doneReceive" class="action-btn btn-primary" style="display:none; margin-top:10px;">Finish</button>
+        </div>
+    </div>
+</div>
+
+<div id="settingsModal" class="modal-overlay">
+    <div class="modal-box">
+        <h3 style="margin-bottom:20px">Settings</h3>
+        <span class="tag" style="text-align:left">Device Identity</span>
+        <input id="deviceName" placeholder="Device Name" style="width:100%; margin-bottom:15px;">
+        
+        <span class="tag" style="text-align:left">Storage Location</span>
+        <div class="input-group">
+            <input id="storagePath" readonly placeholder="Downloads Folder">
+            <button id="chooseFolder" class="icon-btn"><i class="fas fa-folder-open"></i></button>
+        </div>
+        
+        <button id="saveSettings" class="action-btn btn-primary" style="margin-top:20px">Save Changes</button>
+        <button id="closeSettings" style="background:none; border:none; color:var(--text-muted); cursor:pointer; margin-top:10px;">Cancel</button>
+    </div>
+</div>
+
+<div id="qrPopup" class="modal-overlay">
+    <div class="modal-box">
+        <h4 id="qrTitle">Scan to Connect</h4>
+        <img id="qrImg" src="" style="width:250px; height:250px; margin: 20px 0; border: 10px solid #f8fafc; border-radius: 15px;">
+        <div style="display:flex; gap:10px">
+            <button id="closeQr" class="action-btn" style="flex:1; justify-content:center">Close</button>
+            <button id="stopShare" class="action-btn" style="flex:1; justify-content:center; color:var(--danger); display:none">Stop Share</button>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const splash = document.getElementById('splash');
+    const app = document.getElementById('app');
+    const backBtn = document.getElementById('backBtn');
+    
+    // State Management
+    let currentSection = 'mode';
+    let selectedFiles = [];
+    let seenDevices = new Set();
+    let activeShareToken = null;
+    let activeProgressBars = {}; 
+
+    /* ================= GSAP ANIMATIONS ================= */
+    gsap.to(splash, {
+        opacity: 0, duration: 0.8, delay: 1.2,
+        onComplete: () => {
+            splash.style.display = 'none';
+            app.style.display = 'flex';
+            gsap.from(app, { opacity: 0, y: 30, duration: 0.6, ease: 'power3.out' });
+        }
+    });
+
+    /* ================= RESET & FLUSH FUNCTIONS ================= */
+    function flushAllLists() {
+        // Clear files
+        selectedFiles = [];
+        renderFileList();
+        
+        // Clear discovery
+        seenDevices.clear();
+        document.getElementById('devices').innerHTML = '<p id="status" style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 20px;">Scanning for devices...</p>';
+        
+        // Clear transfer lists
+        document.getElementById('sendingList').innerHTML = '';
+        document.getElementById('receivingList').innerHTML = '';
+        document.getElementById('receivingFrom').style.display = 'none';
+        
+        // Reset Progress Store
+        for (let key in activeProgressBars) delete activeProgressBars[key];
+
+        // Reset Buttons
+        document.getElementById('doneSend').style.display = 'none';
+        document.getElementById('cancelSend').style.display = 'flex';
+        document.getElementById('doneReceive').style.display = 'none';
+    }
+
+    /* ================= PROGRESS LISTENERS ================= */
+    window.api.onTransferEvent((ev) => {
+        if (!ev) return;
+        if (ev.type === 'end') return;
+
+        if (currentSection !== 'receive' && currentSection !== 'sending') {
+            showSection('receive');
+        }
+
+        const list = (currentSection === 'sending') ? 
+            document.getElementById('sendingList') : 
+            document.getElementById('receivingList');
+
+        const ui = makeProgressItem({ name: ev.filename || ev.name });
+        ui.total = Number(ev.filesize || ev.size);
+        ui.received = 0;
+        
+        activeProgressBars[ev.filename || ev.name] = ui;
+        list.appendChild(ui.row);
+
+        if (ev.from) {
+            const fromEl = document.getElementById('receivingFrom');
+            fromEl.style.display = 'block';
+            fromEl.innerText = `Incoming from: ${ev.from}`;
+        }
+    });
+
+    window.api.onTransferProgress((data) => {
+        const ui = activeProgressBars[data.filename];
+        if (ui && ui.total > 0) {
+            ui.received += data.bytes;
+            const pct = Math.min(100, Math.round((ui.received / ui.total) * 100));
+            ui.fill.style.width = `${pct}%`;
+            ui.percentEl.innerText = `${pct}%`;
+
+            if (pct >= 100) {
+                if (currentSection === 'receive') document.getElementById('doneReceive').style.display = 'block';
+                if (currentSection === 'sending') {
+                    // Check if all files in the current progress store are 100%
+                    const allDone = Object.values(activeProgressBars).every(b => (b.received / b.total) >= 1);
+                    if (allDone) {
+                        document.getElementById('cancelSend').style.display = 'none';
+                        document.getElementById('doneSend').style.display = 'flex';
+                    }
+                }
+            }
+        }
+    });
+
+    /* ================= CORE UI FUNCTIONS ================= */
+    function showSection(id) {
+        if (id === currentSection) return;
+        document.getElementById(currentSection).style.display = 'none';
+        const displayType = (id === 'receive' || id === 'mode') ? 'block' : 'flex';
+        document.getElementById(id).style.display = displayType;
+        currentSection = id;
+        backBtn.style.pointerEvents = id === 'mode' ? 'none' : 'auto';
+        backBtn.style.opacity = id === 'mode' ? '0' : '1';
+    }
+
+    function makeProgressItem(file) {
+        const wrap = document.createElement('div');
+        wrap.className = 'progress-container';
+        wrap.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:700; font-size:0.85rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:70%;">${file.name}</span>
+                <span class="pct" style="font-size:0.75rem; color:var(--orange-main); font-weight:800">0%</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill"></div></div>
+        `;
+        return { 
+            row: wrap, 
+            percentEl: wrap.querySelector('.pct'), 
+            fill: wrap.querySelector('.progress-bar-fill'),
+            total: 0, received: 0
+        };
+    }
+
+    /* ================= NAVIGATION & BUTTONS ================= */
+    document.getElementById('sendBtn').onclick = async () => {
+        showSection('send');
+        // Initial setup for discovery
+        document.getElementById('devices').innerHTML = '';
+        seenDevices.clear();
+        // const cached = await window.api.getKnownDevices();
+        // cached.forEach(showDevice);
+        window.api.onDeviceDiscovered(showDevice);
+    };
+
+    document.getElementById('recvBtn').onclick = async () => {
+        showSection('receive');
+        document.getElementById('receivingList').innerHTML = '';
+        await window.api.discoveryStartReceiver();
+        window.api.receiveFile();
+    };
+
+    backBtn.onclick = async () => {
+        await window.api.discoveryStopReceiver();
+        await window.api.stopReceive();
+        flushAllLists();
+        showSection('mode');
+    };
+
+    // Manual IP Entry
+    document.getElementById('addIpBtn').onclick = () => {
+        const ip = document.getElementById('manualIpInput').value.trim();
+        if (ip) {
+            showDevice({ name: "Remote Device", ip: ip });
+            document.getElementById('manualIpInput').value = '';
+        }
+    };
+
+    /* ================= SENDING FLOW ================= */
+    async function startSendingTo(device) {
+        showSection('sending');
+        document.getElementById('sendingDeviceName').innerText = device.name;
+        document.getElementById('sendingList').innerHTML = '';
+        
+        // Reset progress trackers for the new batch
+        for (let key in activeProgressBars) delete activeProgressBars[key];
+
+        const paths = selectedFiles.map(f => f.path);
+        // Start the actual transfer
+        await window.api.sendFile(device.ip, paths);
+    }
+
+    function showDevice(device) {
+        if (!device.ip || seenDevices.has(device.ip) || device.ip == window.api.getLocalIP()) return;
+        seenDevices.add(device.ip);
+        
+        // Remove "Scanning..." placeholder if it exists
+        const placeholder = document.getElementById('status');
+        if (placeholder) placeholder.remove();
+
+        const d = document.createElement('div');
+        d.className = 'device';
+        d.innerHTML = `
+            <div style="display:flex; align-items:center; gap:12px">
+                <div style="width:36px; height:36px; background:#f1f5f9; border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--orange-main)">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <div>
+                    <div style="font-weight:700; font-size:0.9rem">${device.name}</div>
+                    <div style="font-size:0.75rem; color:var(--text-muted)">${device.ip}</div>
+                </div>
+            </div>
+            <i class="fas fa-chevron-right" style="color:#cbd5e1; font-size:0.8rem"></i>
+        `;
+        d.onclick = () => {
+            if (!selectedFiles.length) return alert('Please add files first');
+            startSendingTo(device);
+        };
+        document.getElementById('devices').appendChild(d);
+    }
+
+    /* ================= CANCELLATION LOGIC ================= */
+    document.getElementById('cancelSend').onclick = async () => {
+        if (confirm("Abort file transfer?")) {
+            await window.api.abortSend(); // Calls the backend abort logic
+            flushAllLists();
+            showSection('mode');
+        }
+    };
+
+    /* ================= FILE SELECTION ================= */
+    document.getElementById('file').onchange = (e) => {
+        for (const f of e.target.files) {
+            // Prevent duplicates
+            if (!selectedFiles.find(x => x.path === f.path)) {
+                selectedFiles.push(f);
+            }
+        }
+        renderFileList();
+        e.target.value = ''; // Reset input so same file can be re-added
+    };
+
+    function renderFileList() {
+        const list = document.getElementById('fileList');
+        list.innerHTML = '';
+        if (selectedFiles.length === 0) {
+            list.innerHTML = '<p style="color:#64748b; font-size:0.85rem; text-align:center;">No files selected</p>';
+            return;
+        }
+        selectedFiles.forEach((f, i) => {
+            const item = document.createElement('div');
+            item.className = 'file-item';
+            item.innerHTML = `
+                <span style="font-size:0.85rem; font-weight:600; overflow:hidden; text-overflow:ellipsis;">${f.name}</span>
+                <button class="remove-btn">✕</button>
+            `;
+            item.querySelector('button').onclick = () => {
+                selectedFiles.splice(i, 1);
+                renderFileList();
+            };
+            list.appendChild(item);
+        });
+    }
+
+    /* ================= QR & SHARE ================= */
+    document.getElementById('showQrBtn').onclick = async () => {
+        const url = await window.api.getQrDataUrl();
+        document.getElementById('qrImg').src = url;
+        document.getElementById('qrTitle').innerText = "Scan to Connect";
+        document.getElementById('stopShare').style.display = 'none';
+        document.getElementById('qrPopup').style.display = 'flex';
+    };
+
+    document.getElementById('shareQrBtn').onclick = async () => {
+        if (!selectedFiles.length) return alert('Add files first');
+        const paths = selectedFiles.map(f => f.path);
+        const res = await window.api.startShare(paths);
+        activeShareToken = res.token;
+        document.getElementById('qrImg').src = res.dataUrl;
+        document.getElementById('qrTitle').innerText = "Scan to Download";
+        document.getElementById('stopShare').style.display = 'block';
+        document.getElementById('qrPopup').style.display = 'flex';
+    };
+
+    document.getElementById('stopShare').onclick = async () => {
+        if (activeShareToken) await window.api.stopShare(activeShareToken);
+        document.getElementById('qrPopup').style.display = 'none';
+        activeShareToken = null;
+    };
+
+    document.getElementById('uploadQrBtn').onclick = () => document.getElementById('qrFileInput').click();
+    document.getElementById('qrFileInput').onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const payload = await window.api.decodeQrFromFile(f.path);
+        if (payload) {
+            try {
+                const json = JSON.parse(payload);
+                if (json.ip) startSendingTo({ name: json.deviceName || "QR Device", ip: json.ip });
+            } catch(e) { alert("Invalid QR Code"); }
+        }
+        e.target.value = '';
+    };
+
+    /* ================= SETTINGS ================= */
+    document.getElementById('openSettings').onclick = async () => {
+        const s = await window.api.getSettings();
+        document.getElementById('deviceName').value = s.deviceName || '';
+        document.getElementById('storagePath').value = s.storagePath || '';
+        document.getElementById('settingsModal').style.display = 'flex';
+    };
+
+    document.getElementById('saveSettings').onclick = async () => {
+        await window.api.setSettings({
+            deviceName: document.getElementById('deviceName').value,
+            storagePath: document.getElementById('storagePath').value
+        });
+        document.getElementById('settingsModal').style.display = 'none';
+    };
+
+    document.getElementById('chooseFolder').onclick = async () => {
+        const p = await window.api.selectFolder();
+        if (p) document.getElementById('storagePath').value = p;
+    };
+
+    /* ================= MODAL CLOSES ================= */
+    document.getElementById('closeSettings').onclick = () => document.getElementById('settingsModal').style.display = 'none';
+    document.getElementById('closeQr').onclick = () => document.getElementById('qrPopup').style.display = 'none';
+    
+    // Done buttons clear everything and return home
+    document.getElementById('doneSend').onclick = () => { flushAllLists(); showSection('mode'); };
+    document.getElementById('doneReceive').onclick = () => { flushAllLists(); showSection('mode'); };
+});
+</script>
+</body>
+</html>

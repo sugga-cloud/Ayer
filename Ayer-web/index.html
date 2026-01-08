@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayer P2P - Open Source File Sharing</title>
+    <!-- Tailwind CSS for utility styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Three.js for 3D Graphics -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --primary: #f97316; /* Orange 500 */
+            --secondary: #ea580c; /* Orange 600 */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #0c0a09; /* Stone 950 */
+            color: #fafaf9;
+            overflow-x: hidden;
+        }
+
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        .glass {
+            background: rgba(12, 10, 9, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(249, 115, 22, 0.15);
+            border-radius: 24px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(to right, #fb923c, #f97316, #fcd34d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-orange {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px -3px rgba(249, 115, 22, 0.3);
+        }
+
+        .btn-orange:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 20px 30px -10px rgba(249, 115, 22, 0.5);
+        }
+
+        .feature-card {
+            transition: all 0.4s ease;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .feature-card:hover {
+            background: rgba(249, 115, 22, 0.05);
+            border-color: rgba(249, 115, 22, 0.3);
+            transform: translateY(-10px);
+        }
+
+        .glow-icon {
+            filter: drop-shadow(0 0 8px rgba(249, 115, 22, 0.6));
+        }
+
+        .status-badge {
+            background: rgba(249, 115, 22, 0.1);
+            border: 1px solid rgba(249, 115, 22, 0.2);
+            color: #fb923c;
+        }
+    </style>
+</head>
+<body class="selection:bg-orange-500/30">
+
+    <canvas id="three-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-6">
+        <div class="max-w-6xl mx-auto flex justify-between items-center glass px-6 py-4">
+            <div class="flex items-center space-x-3">
+                <div class="bg-orange-500 p-2 rounded-xl rotate-12 glow-icon">
+                    <i data-lucide="zap" class="w-6 h-6 text-white fill-current"></i>
+                </div>
+                <span class="font-extrabold text-2xl tracking-tighter uppercase">AYER <span class="text-orange-500">P2P</span></span>
+            </div>
+            <div class="flex items-center space-x-6 text-sm font-bold uppercase tracking-widest text-stone-400">
+                <a href="https://github.com/sugga-cloud/Ayer" class="flex items-center space-x-2 hover:text-white transition-colors">
+                    <i data-lucide="github" class="w-4 h-4"></i>
+                    <span>Source</span>
+                </a>
+                <a href="#download" class="bg-orange-500 text-white px-5 py-2 rounded-lg hover:bg-orange-600 transition-all">
+                    Download
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative pt-48 pb-32 px-6 flex flex-col items-center text-center">
+        <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full status-badge text-xs font-black mb-8 uppercase tracking-[0.2em]">
+            <i data-lucide="git-branch" class="w-3 h-3"></i>
+            <span>Simple Open Source P2P</span>
+        </div>
+        
+        <h1 class="text-6xl md:text-8xl font-black mb-6 max-w-5xl leading-[0.9] tracking-tighter uppercase">
+            SYNC WITHOUT <br/>
+            <span class="gradient-text">THE MIDDLEMAN.</span>
+        </h1>
+        
+        <p class="text-stone-300 text-lg md:text-xl max-w-2xl mb-12 font-medium leading-relaxed">
+            Ayer P2P connects Windows and Android devices directly. No central servers, just raw speed and privacy.
+        </p>
+
+        <!-- Dynamic Action Buttons -->
+            <div class="flex flex-col md:flex-row gap-5 mb-12 relative w-full max-w-3xl justify-center">
+            <a href="https://ayerp2p.netlify.app/software-builds/Ayer P2P Setup v1.0.0.exe" class="btn-orange px-8 py-5 rounded-2xl font-black text-lg flex items-center justify-center space-x-3 w-full md:w-auto">
+                <i data-lucide="monitor" class="w-6 h-6"></i>
+                <div class="text-left leading-tight">
+                    <span class="block text-[10px] uppercase opacity-80 tracking-widest text-orange-200">v1.0.0 Stable</span>
+                    <span>WINDOWS DOWNLOAD</span>
+                </div>
+            </a>
+            <a href="https://ayerp2p.netlify.app/app-builds/AYERP2P v1.0.0.apk" class="bg-stone-900/80 hover:bg-stone-800 px-8 py-5 rounded-2xl font-black text-lg transition-all border border-stone-800 flex items-center justify-center space-x-3 w-full md:w-auto backdrop-blur-md">
+                <i data-lucide="smartphone" class="w-6 h-6 text-orange-500"></i>
+                <div class="text-left leading-tight">
+                    <span class="block text-[10px] uppercase opacity-80 tracking-widest text-stone-500 text-center md:text-left">Mobile</span>
+                    <span>ANDROID APK</span>
+                </div>
+            </a>
+        </div>
+
+        <div class="flex items-center justify-center space-x-4 mb-24">
+            <span class="text-xs font-bold uppercase tracking-[0.3em] text-stone-500">Supported:</span>
+            <div class="flex space-x-4 text-stone-300">
+                <i data-lucide="layout-grid" class="w-5 h-5" title="Windows"></i>
+                <i data-lucide="smartphone" class="w-5 h-5" title="Android"></i>
+            </div>
+        </div>
+
+        <!-- Dashboard Preview -->
+        <div class="w-full max-w-4xl mx-auto glass p-2 rounded-[32px] rotate-1 shadow-2xl relative">
+            <div class="bg-stone-950/80 rounded-[28px] aspect-video flex flex-col items-center justify-center overflow-hidden relative">
+                <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#f97316 1px, transparent 1px); background-size: 30px 30px;"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="w-20 h-20 rounded-full border border-orange-500/30 flex items-center justify-center mb-6 animate-pulse">
+                        <i data-lucide="radio" class="w-10 h-10 text-orange-500"></i>
+                    </div>
+                    <div class="text-orange-500 font-mono text-sm tracking-widest uppercase">P2P Core Active</div>
+                    <div class="text-stone-500 font-mono text-[10px] mt-2 tracking-widest">READY FOR TRANSFER</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="py-24 px-6 max-w-7xl mx-auto relative">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="feature-card glass p-10">
+                <i data-lucide="shield-check" class="w-10 h-10 text-orange-500 mb-8 glow-icon"></i>
+                <h3 class="text-2xl font-black mb-4 uppercase tracking-tight">Private</h3>
+                <p class="text-stone-400 font-medium leading-relaxed">No telemetry. No accounts. Your files go straight from device A to device B.</p>
+            </div>
+            <div class="feature-card glass p-10">
+                <i data-lucide="zap" class="w-10 h-10 text-orange-400 mb-8 glow-icon"></i>
+                <h3 class="text-2xl font-black mb-4 uppercase tracking-tight">Fast</h3>
+                <p class="text-stone-400 font-medium leading-relaxed">Unlimited transfer speeds. We use your full local or network bandwidth.</p>
+            </div>
+            <div class="feature-card glass p-10">
+                <i data-lucide="github" class="w-10 h-10 text-amber-500 mb-8 glow-icon"></i>
+                <h3 class="text-2xl font-black mb-4 uppercase tracking-tight">Open Source</h3>
+                <p class="text-stone-400 font-medium leading-relaxed">The code is public on GitHub. Simple, transparent, and built for everyone.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Download Section -->
+    <section id="download" class="py-32 px-6">
+        <div class="max-w-4xl mx-auto glass p-12 md:p-20 text-center relative overflow-hidden">
+            <h2 class="text-4xl md:text-6xl font-black mb-8 italic tracking-tighter uppercase">Download v1.0.0</h2>
+            <p class="text-stone-400 mb-12 text-lg font-medium max-w-xl mx-auto">
+                Clean, lightweight binaries for your devices.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-6">
+                <a href="https://ayerp2p.netlify.app/software-builds/Ayer P2P Setup v1.0.0.exe" class="bg-white text-black px-10 py-5 rounded-2xl font-black flex items-center justify-center space-x-3 hover:scale-105 transition-transform">
+                    <i data-lucide="monitor" class="w-5 h-5"></i>
+                    <span>FOR WINDOWS</span>
+                </a>
+                <a href="https://ayerp2p.netlify.app/app-builds/AYERP2P v1.0.0.apk" class="bg-orange-500 text-white px-10 py-5 rounded-2xl font-black flex items-center justify-center space-x-3 hover:scale-105 transition-transform">
+                    <i data-lucide="smartphone" class="w-5 h-5"></i>
+                    <span>FOR ANDROID</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-20 px-6 border-t border-white/5">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center text-stone-500">
+            <div class="flex items-center space-x-3 mb-8 md:mb-0">
+                <span class="font-black text-stone-200 uppercase tracking-tighter">AYER P2P</span>
+            </div>
+            <div class="flex space-x-8 font-bold text-xs uppercase tracking-widest">
+                <a href="https://github.com" class="hover:text-orange-500 transition-colors flex items-center gap-2">
+                    <i data-lucide="github" class="w-4 h-4"></i>
+                    GitHub Repository
+                </a>
+            </div>
+            <div class="mt-8 md:mt-0 opacity-40">
+                <p class="text-[10px] font-bold uppercase tracking-widest">© 2026 Ayer Project</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // --- THREE.JS SPLASHING SHAPES GRAPHIC ---
+        let scene, camera, renderer;
+        const shapes = [];
+
+        function initThree() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            renderer = new THREE.WebGLRenderer({
+                canvas: document.getElementById('three-canvas'),
+                alpha: true,
+                antialias: true
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            const light = new THREE.DirectionalLight(0xff7800, 1);
+            light.position.set(1, 1, 2);
+            scene.add(light);
+            scene.add(new THREE.AmbientLight(0x404040));
+
+            const geometry = new THREE.IcosahedronGeometry(1, 15);
+            for (let i = 0; i < 3; i++) {
+                const material = new THREE.MeshPhongMaterial({
+                    color: 0xf97316,
+                    shininess: 100,
+                    transparent: true,
+                    opacity: 0.15,
+                    wireframe: i === 1
+                });
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.position.set(Math.random() * 4 - 2, Math.random() * 2 - 1, 0);
+                mesh.scale.set(1.5, 1.5, 1.5);
+                scene.add(mesh);
+                shapes.push({
+                    mesh,
+                    speed: Math.random() * 0.01 + 0.005,
+                    offset: Math.random() * 10
+                });
+            }
+
+            animate();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = Date.now() * 0.001;
+
+            shapes.forEach((s) => {
+                s.mesh.rotation.x += s.speed;
+                s.mesh.rotation.y += s.speed * 0.5;
+                const scale = 1 + Math.sin(time + s.offset) * 0.2;
+                s.mesh.scale.set(scale, scale, scale);
+                s.mesh.position.y += Math.sin(time + s.offset) * 0.002;
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        window.onload = initThree;
+    </script>
+</body>
+</html>

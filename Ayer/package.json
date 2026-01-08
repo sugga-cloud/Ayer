@@ -1,0 +1,35 @@
+{
+  "name": "ayer_p2p",
+  "version": "1.0.0",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "jimp": "^0.16.1",
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.1"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.sazid.ayer",
+    "productName": "Ayer P2P",
+    "copyright": "Copyright © 2026 Sazid Husain",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}
